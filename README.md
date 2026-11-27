@@ -1,5 +1,10 @@
 # Smart Signal
 
+### Contributors/Team Members
+- [Muhammad Javaid](https://github.com/javaidbaloch17-svg)
+
+--
+
 A fixed-timer traffic signal and a smart signal, side by side in 3D, on **identical** traffic, with the waiting time measured live. Built from [the hackathon concept](docs/smart-traffic-signals-concept.md).
 
 The smart signal counts the cars waiting on each approach and gives green where it's needed. It never lets a car wait more than 90 s, and it gives ambulances priority. A tabletop model with real LEDs can mirror it over USB. Its buttons and sensors feed back in, and in **toy-car mode** the only traffic is the toy cars you roll past the model's sensors.
