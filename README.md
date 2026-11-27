@@ -95,3 +95,57 @@ docs/
   3d-builder-guide.md                changing the 3D scene and matching it to the model
   physical-devices.md                parts, wiring, flashing and connecting the model
 ```
+
+## Libraries and APIs
+
+The app has no backend and calls no third-party web APIs, so it needs no API keys. Vercel only serves the static files. Nothing leaves the browser except the USB link to the model.
+
+### JavaScript libraries (npm)
+
+| Library | Version | Used for | Shipped to users? | License |
+| --- | --- | --- | --- | --- |
+| [Three.js](https://threejs.org/) (`three`) | 0.187.0 | 3D rendering with WebGL, plus two of its add-ons: `OrbitControls` (drag to orbit, scroll to zoom) and `BufferGeometryUtils` (merges the lane paint into a few meshes) | Yes | MIT |
+| [Vite](https://vite.dev/) (`vite`) | 8.3.8 | Development server and production build | No (build tool) | MIT |
+| [Vitest](https://vitest.dev/) (`vitest`) | 5.1.1 | Automated tests | No (test tool) | MIT |
+
+The versions are the ones installed and locked in `package-lock.json`.
+
+### Browser (Web) APIs
+
+| API | Used for | Where |
+| --- | --- | --- |
+| WebGL (through Three.js) | Drawing both 3D intersections | `src/view/stage.js` |
+| [Web Serial API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Serial_API) (`navigator.serial`) | The USB link to the Arduino model. Chrome and Edge on desktop only | `src/devices/serial.js` |
+| Encoding API (`TextEncoder`, `TextDecoder`) | Turning serial bytes into text lines and back | `src/devices/serial.js` |
+| Canvas 2D | The N/E/S/W and "+12" badges in the 3D scene | `src/view/scene.js` |
+| SVG and `ResizeObserver` | The average-wait chart, and resizing it | `src/ui/chart.js` |
+| `requestAnimationFrame`, `performance.now`, `setInterval` | The animation loop, and the once-a-second heartbeat to the model | `src/main.js` |
+| `URLSearchParams` | URL options such as `?seed=4&traffic=toy` | `src/main.js` |
+
+### Arduino
+
+| Library | Used for | License |
+| --- | --- | --- |
+| Arduino core (built into the Arduino IDE) | `Serial` at 115200 baud, `pinMode`, `digitalRead`, `digitalWrite` and `millis` in `firmware/smart-signal-arduino/smart-signal-arduino.ino` | LGPL-2.1 |
+
+The firmware needs no extra Arduino libraries.
+
+### Algorithms and references
+
+| What | Used for | Source |
+| --- | --- | --- |
+| Intelligent Driver Model (IDM) | How each car speeds up, follows and brakes (`src/sim/intersection.js`) | M. Treiber, A. Hennecke and D. Helbing, "Congested traffic states in empirical observations and microscopic simulations", *Physical Review E* 62, 1805 (2000) |
+| Earliest-deadline-first scheduling | The idea behind the smart signal's 90 s fairness check (`src/sim/controllers/smart.js`) | C. L. Liu and J. W. Layland, "Scheduling Algorithms for Multiprogramming in a Hard-Real-Time Environment", *Journal of the ACM* 20(1), 1973 |
+| mulberry32 | Seeded random numbers, so a seed always replays the same traffic (`src/sim/rng.js`) | Tommy Ettinger, public domain |
+
+### Tools and services
+
+| Tool | Used for |
+| --- | --- |
+| [Vercel](https://vercel.com/) | Hosting the static site; no serverless functions |
+| [Node.js](https://nodejs.org/) 20.19 or newer | Running the build, tests and `npm run measure` |
+| [Arduino IDE](https://www.arduino.cc/en/software) | Flashing the firmware to the board |
+
+---
+
+<p align="center"><b>PIEAS</b> · Pakistan Institute of Engineering and Applied Sciences</p>
