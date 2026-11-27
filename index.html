@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Smart Signal</title>
+    <meta name="description" content="A fixed-timer traffic signal and a smart signal side by side in 3D, on identical traffic, with the waiting time measured live." />
+    <meta name="theme-color" content="#0e1014" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <img class="logo" src="/favicon.svg" alt="" width="34" height="34" />
+        <div>
+          <h1>Smart Signal</h1>
+          <p class="sub">Same traffic, two signals · <span id="traffic-label">simulated traffic</span> · <span id="clock">0:00</span> · seed <span id="seed">1</span></p>
+        </div>
+      </div>
+
+      <div class="tiles">
+        <div class="tile">
+          <div class="tile-label"><span class="key fixed"></span>Fixed timer</div>
+          <div class="tile-value" id="fixed-avg">0 s</div>
+          <div class="tile-note">average wait</div>
+        </div>
+        <div class="tile">
+          <div class="tile-label"><span class="key smart"></span>Smart signal</div>
+          <div class="tile-value" id="smart-avg">0 s</div>
+          <div class="tile-note">average wait</div>
+        </div>
+        <div class="hero">
+          <div class="tile-label">Wait cut</div>
+          <div class="hero-value" id="improvement">—</div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-head">
+          <span>Average wait over time</span>
+          <span class="legend"><span class="key fixed"></span>Fixed <span class="key smart"></span>Smart</span>
+        </div>
+        <div class="chart" id="chart"></div>
+      </div>
+    </header>
+
+    <main class="views" id="views">
+      <canvas id="scene" aria-label="3D view of both intersections. Drag to orbit, scroll to zoom."></canvas>
+
+      <section class="panel" id="panel-fixed" aria-label="Fixed timer intersection">
+        <div class="panel-head">
+          <span class="key fixed"></span>
+          <h2>Fixed timer</h2>
+          <span class="muted">30 s per direction, always</span>
+          <span class="chip" id="fixed-state"></span>
+        </div>
+        <div class="panel-foot">
+          <div class="queues" id="fixed-queues"></div>
+          <div class="stats" id="fixed-stats"></div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-smart" aria-label="Smart signal intersection">
+        <div class="panel-head">
+          <span class="key smart"></span>
+          <h2>Smart signal</h2>
+          <span class="muted">counts cars in the blue camera zones</span>
+          <span class="chip" id="smart-state"></span>
+        </div>
+        <div class="panel-foot">
+          <div class="queues" id="smart-queues"></div>
+          <div class="stats" id="smart-stats"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="controls">
+      <div class="group">
+        <span class="group-label">Traffic</span>
+        <div class="seg" id="traffic" role="group" aria-label="Where cars come from">
+          <button data-v="simulated" aria-pressed="true" title="Random traffic, plus any toy cars from the model (T)">Simulated</button>
+          <button data-v="toy" aria-pressed="false" title="Only cars from the model's sensors or Add car (T)">Toy cars</button>
+        </div>
+      </div>
+      <div class="group" id="rush-group">
+        <span class="group-label">Rush hour</span>
+        <div class="seg" id="rush" role="group" aria-label="Rush hour approach">
+          <button data-v="" aria-pressed="true">Off</button>
+          <button data-v="N" aria-pressed="false" title="Rush hour from the north (R)">N</button>
+          <button data-v="E" aria-pressed="false">E</button>
+          <button data-v="S" aria-pressed="false">S</button>
+          <button data-v="W" aria-pressed="false">W</button>
+        </div>
+      </div>
+      <div class="group" id="addcar-group" hidden>
+        <span class="group-label">Add car</span>
+        <div class="seg" id="addcar" role="group" aria-label="Add one car on an approach">
+          <button data-v="N" title="Add a car from the north (N)">N</button>
+          <button data-v="E" title="Add a car from the east (E)">E</button>
+          <button data-v="S" title="Add a car from the south (S)">S</button>
+          <button data-v="W" title="Add a car from the west (W)">W</button>
+        </div>
+      </div>
+      <button class="btn action" id="ambulance" title="Send an ambulance from a random approach (A)">Send ambulance</button>
+      <button class="btn action" id="walk" title="Press the pedestrian button at both crossings (P)">Pedestrian</button>
+      <div class="group">
+        <span class="group-label">Speed</span>
+        <div class="seg" id="speed" role="group" aria-label="Simulation speed">
+          <button data-v="1" aria-pressed="true" title="1">1×</button>
+          <button data-v="2" aria-pressed="false" title="2">2×</button>
+          <button data-v="4" aria-pressed="false" title="3">4×</button>
+          <button data-v="8" aria-pressed="false" title="4">8×</button>
+        </div>
+      </div>
+      <button class="btn" id="pause" title="Pause or resume (Space)">Pause</button>
+      <button class="btn" id="restart" title="Replay the same traffic from the start">Restart</button>
+      <button class="btn" id="reseed" title="Start over with different random traffic">New traffic</button>
+      <div class="group">
+        <span class="group-label">Camera</span>
+        <div class="seg" id="camera" role="group" aria-label="Camera"></div>
+      </div>
+      <button class="btn device-btn" id="device-btn" aria-expanded="false" aria-controls="device-panel">
+        <span class="status-dot" id="device-dot"></span>Device
+      </button>
+    </footer>
+
+    <div class="device-panel" id="device-panel" hidden>
+      <div class="device-head">
+        <h3>Physical model</h3>
+        <span class="muted" id="device-status">Not connected</span>
+      </div>
+      <p class="device-note" id="device-support"></p>
+      <div class="device-row">
+        <button class="btn action" id="device-connect">Connect device</button>
+        <div class="seg" id="mirror" role="group" aria-label="Which signal the LEDs follow">
+          <button data-v="smart" aria-pressed="true">Mirror smart</button>
+          <button data-v="fixed" aria-pressed="false">Mirror fixed</button>
+        </div>
+      </div>
+      <div class="device-log-head">
+        <span>Serial log</span>
+        <span class="muted">→ sent · ← received</span>
+      </div>
+      <ol class="device-log" id="device-log" aria-live="off"></ol>
+    </div>
+
+    <div class="toasts" id="toasts" aria-live="polite"></div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
