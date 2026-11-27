@@ -2,6 +2,10 @@
 
 ### Contributors/Team Members
 - [Muhammad Javaid](https://github.com/javaidbaloch17-svg)
+- [Laiba Mahtab](https://github.com/laibamahtab16-sketch)
+- [Ammemah Naeem](https://github.com/ammemah365naeem)
+- [Syeda Zubia Sajid](https://github.com/zubiasajid)
+- [Ramsha Saleem]()
 
 --
 
